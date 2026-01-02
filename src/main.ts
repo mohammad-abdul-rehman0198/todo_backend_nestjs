@@ -10,6 +10,7 @@ async function bootstrap() {
       credentials: true,
     },
   });
+
   app.use(cookieParser.default());
 
   const config = new DocumentBuilder()
