@@ -30,9 +30,9 @@ export class UsersController {
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Get the current user' })
   @UseGuards(AuthGuard)
-  async getUser(@Req() req: Request, @Res() res: Response) {
+  getUser(@Req() req: Request, @Res() res: Response) {
     try {
-      const user = await this.usersService.getUser(req);
+      const user = this.usersService.getUser(req);
       return res.status(200).json({ success: true, user });
     } catch (err: any) {
       return res.json({
