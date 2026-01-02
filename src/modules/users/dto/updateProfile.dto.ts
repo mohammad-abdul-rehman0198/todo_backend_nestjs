@@ -1,9 +1,14 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { SignupDto } from '@/modules/users/dto/signup.dto';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
 
-export class UpdateProfileDto extends PartialType(SignupDto) {
+export class UpdateProfileDto {
+  @ApiProperty({ description: 'The name of the user' })
   @IsString()
   @IsNotEmpty()
-  imageUrl!: string;
+  name!: string;
+
+  @ApiPropertyOptional({ description: 'The profile image URL' })
+  @IsOptional()
+  @IsString()
+  imageUrl?: string;
 }

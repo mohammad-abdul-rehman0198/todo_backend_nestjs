@@ -27,19 +27,10 @@ export class UsersService {
     private readonly db: PostgresJsDatabase<Record<string, never>>,
   ) {}
 
-  async getUser(req: Request) {
+  getUser(req: Request) {
     try {
-      const supabase = this.supabaseService.supabase;
-      const accessToken =
-        (req.cookies as SupabaseCookies)['sb-access-token'] ?? '';
-
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser(accessToken);
-
-      if (!user || error)
-        throw new UnauthorizedException(NOTIFY_MESSAGES.UNAUTHORIZED);
+      const user = (req as any)?.user;
+      if (!user) throw new UnauthorizedException(NOTIFY_MESSAGES.UNAUTHORIZED);
 
       return {
         id: user.id,
@@ -148,6 +139,7 @@ export class UsersService {
 
   async resetPassword(req: Request, dto: ResetPasswordDto) {
     const { password, confirmPassword } = dto;
+
     if (!password || !confirmPassword || password !== confirmPassword) {
       throw new BadRequestException(NOTIFY_MESSAGES.ALL_FIELDS_REQUIRED);
     }
@@ -158,6 +150,7 @@ export class UsersService {
       (req.cookies as SupabaseCookies)['sb-access-token'] ?? '';
     const refreshToken =
       (req.cookies as SupabaseCookies)['sb-refresh-token'] ?? '';
+
     const { error: sessionError } = await supabase.auth.setSession({
       access_token: accessToken,
       refresh_token: refreshToken,
@@ -174,17 +167,19 @@ export class UsersService {
     return { message: NOTIFY_MESSAGES.PASSWORD_RESET_SUCCESS };
   }
 
-  async updateProfile(dto: UpdateProfileDto) {
+  async updateProfile(dto: UpdateProfileDto, req: Request) {
     const { name, imageUrl } = dto;
 
-    const userId = await this.supabaseService.getUserId();
-    if (!name || !imageUrl || !userId)
+    const userId = (req as any)?.user?.id;
+
+    if (!name || !userId)
       throw new BadRequestException(NOTIFY_MESSAGES.ALL_FIELDS_REQUIRED);
 
     const supabase = this.supabaseService.supabase;
     const { data, error } = await supabase.auth.updateUser({
-      data: { name, imageUrl },
+      data: { name, imageUrl: imageUrl ?? '' },
     });
+
     if (error)
       throw new BadRequestException(
         error.message || NOTIFY_MESSAGES.PROFILE_UPDATE_FAILED,
@@ -198,7 +193,7 @@ export class UsersService {
         updatedAt: new Date(),
         updatedBy: userId,
       })
-      .where(eq(users.id, userId));
+      .where(eq(users.id, userId as string));
 
     return {
       user: {

@@ -32,8 +32,8 @@ export class ChatbotService {
     });
   }
 
-  async ask(dto: ChatbotDto) {
-    const userId = await this.supabaseService.getUserId();
+  async ask(dto: ChatbotDto, req: Request) {
+    const userId = (req as any)?.user?.id;
     if (!userId) throw new UnauthorizedException();
 
     const embeddingResponse = await this.openai.embeddings.create({

@@ -32,15 +32,4 @@ export class SupabaseService {
       });
     }
   }
-
-  async getUserId() {
-    const cookies = (this.request.cookies ?? {}) as SupabaseCookies;
-    const accessToken = cookies['sb-access-token'];
-
-    const {
-      data: { user },
-    } = await this.supabase.auth.getUser(accessToken ?? '');
-
-    return user?.id;
-  }
 }

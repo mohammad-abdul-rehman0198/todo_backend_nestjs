@@ -12,7 +12,6 @@ import { Todo } from '@/common/interfaces/todo.interface';
 import { CreateTodoDto } from '@/modules/todos/dto/createTodo.dto';
 import { UpdateTodoDto } from '@/modules/todos/dto/updateTodo.dto';
 import { SupabaseService } from '@/database/supabase/supabase.service';
-
 @Injectable()
 export class TodosService {
   constructor(
@@ -21,8 +20,8 @@ export class TodosService {
     private readonly db: PostgresJsDatabase<Record<string, never>>,
   ) {}
 
-  async createTodo(dto: CreateTodoDto) {
-    const userId = await this.supabaseService.getUserId();
+  async createTodo(dto: CreateTodoDto, req: Request) {
+    const userId = (req as any)?.user?.id;
 
     if (!userId) throw new UnauthorizedException();
 
@@ -34,15 +33,15 @@ export class TodosService {
     return newTodo as Todo;
   }
 
-  async getAllTodos() {
-    const userId = await this.supabaseService.getUserId();
+  async getAllTodos(req: Request) {
+    const userId = (req as any)?.user?.id;
 
     if (!userId) throw new UnauthorizedException();
 
     const todoList = await this.db
       .select()
       .from(todos)
-      .where(and(eq(todos.userId, userId), isNull(todos.deletedAt)));
+      .where(and(eq(todos.userId, userId as string), isNull(todos.deletedAt)));
 
     return todoList.map((todo) => ({
       ...todo,
@@ -50,8 +49,8 @@ export class TodosService {
     }));
   }
 
-  async updateTodo(id: string, dto: UpdateTodoDto) {
-    const userId = await this.supabaseService.getUserId();
+  async updateTodo(id: string, dto: UpdateTodoDto, req: Request) {
+    const userId = (req as any)?.user?.id;
     if (!userId) throw new UnauthorizedException();
 
     const [existingTodo] = await this.db
@@ -60,7 +59,7 @@ export class TodosService {
       .where(
         and(
           eq(todos.id, id),
-          eq(todos.userId, userId),
+          eq(todos.userId, userId as string),
           isNull(todos.deletedAt),
         ),
       );
@@ -73,7 +72,7 @@ export class TodosService {
       .where(
         and(
           eq(todos.id, id),
-          eq(todos.userId, userId),
+          eq(todos.userId, userId as string),
           isNull(todos.deletedAt),
         ),
       )
@@ -82,8 +81,8 @@ export class TodosService {
     return updatedTodo;
   }
 
-  async deleteTodo(id: string) {
-    const userId = await this.supabaseService.getUserId();
+  async deleteTodo(id: string, req: Request) {
+    const userId = (req as any)?.user?.id;
     if (!userId) throw new UnauthorizedException();
 
     const [existingTodo] = await this.db
@@ -92,7 +91,7 @@ export class TodosService {
       .where(
         and(
           eq(todos.id, id),
-          eq(todos.userId, userId),
+          eq(todos.userId, userId as string),
           isNull(todos.deletedAt),
         ),
       );
@@ -107,8 +106,8 @@ export class TodosService {
     return { message: 'Todo deleted successfully' };
   }
 
-  async toggleTodoStatus(id: string) {
-    const userId = await this.supabaseService.getUserId();
+  async toggleTodoStatus(id: string, req: Request) {
+    const userId = (req as any)?.user?.id;
     if (!userId) throw new UnauthorizedException();
 
     const [existingTodo] = await this.db
@@ -117,7 +116,7 @@ export class TodosService {
       .where(
         and(
           eq(todos.id, id),
-          eq(todos.userId, userId),
+          eq(todos.userId, userId as string),
           isNull(todos.deletedAt),
         ),
       );
@@ -131,7 +130,7 @@ export class TodosService {
         updatedAt: new Date(),
         updatedBy: userId,
       })
-      .where(and(eq(todos.id, id), eq(todos.userId, userId)))
+      .where(and(eq(todos.id, id), eq(todos.userId, userId as string)))
       .returning();
 
     return updatedTodo;

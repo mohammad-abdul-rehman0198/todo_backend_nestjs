@@ -5,12 +5,10 @@ import {
   IsNotEmpty,
   IsDate,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateTodoDto {
-  @IsOptional()
-  @IsString()
-  id?: string;
-
+  @ApiProperty({ description: 'The task name' })
   @IsString()
   @IsNotEmpty()
   taskName!: string;
@@ -19,31 +17,19 @@ export class CreateTodoDto {
   @IsString()
   description?: string;
 
+  @IsOptional()
   @IsBoolean()
-  status!: boolean;
-
-  @IsDate()
-  createdAt!: Date;
+  status?: boolean;
 
   @IsOptional()
   @IsDate()
-  updatedAt?: Date;
-
-  @IsOptional()
-  @IsDate()
-  deletedAt?: Date;
-
-  @IsString()
-  createdBy!: string;
+  createdAt?: Date;
 
   @IsOptional()
   @IsString()
-  updatedBy?: string;
+  createdBy?: string;
 
   @IsOptional()
   @IsString()
-  deletedBy?: string;
-
-  @IsString()
-  userId!: string;
+  userId?: string;
 }

@@ -16,7 +16,14 @@ async function bootstrap() {
     .setTitle('Todo API')
     .setDescription('Todo API description')
     .setVersion('1.0')
-    .addTag('todos')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+      'JWT-auth',
+    )
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);

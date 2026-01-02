@@ -7,9 +7,12 @@ import {
   Req,
   Res,
   HttpCode,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 
+import { AuthGuard } from '@/common/guards/auth.guard';
 import { LoginDto } from '@/modules/users/dto/login.dto';
 import { SignupDto } from '@/modules/users/dto/signup.dto';
 import { UsersService } from '@/modules/users/users.service';
@@ -19,10 +22,14 @@ import { UpdateProfileDto } from '@/modules/users/dto/updateProfile.dto';
 import { SentResetEmailDto } from '@/modules/users/dto/sentResetEmail.dto';
 
 @Controller('users')
+@ApiTags('Users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('me')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Get the current user' })
+  @UseGuards(AuthGuard)
   async getUser(@Req() req: Request, @Res() res: Response) {
     try {
       const user = await this.usersService.getUser(req);
@@ -36,6 +43,7 @@ export class UsersController {
   }
 
   @Post('login')
+  @ApiOperation({ summary: 'Login a user' })
   @HttpCode(200)
   async login(@Res() res: Response, @Body() loginDto: LoginDto) {
     try {
@@ -68,6 +76,9 @@ export class UsersController {
   }
 
   @Post('logout')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Logout a user' })
   async logout(@Req() req: Request, @Res() res: Response) {
     try {
       await this.usersService.logout();
@@ -87,6 +98,7 @@ export class UsersController {
   }
 
   @Post('signup')
+  @ApiOperation({ summary: 'Signup a user' })
   async signup(
     @Req() req: Request,
     @Res() res: Response,
@@ -109,6 +121,7 @@ export class UsersController {
   }
 
   @Post('reset-password-email')
+  @ApiOperation({ summary: 'Send a reset password email' })
   async sendResetPasswordEmail(
     @Req() req: Request,
     @Res() res: Response,
@@ -127,6 +140,9 @@ export class UsersController {
   }
 
   @Post('reset-password')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Reset a user password' })
+  @UseGuards(AuthGuard)
   async resetPassword(
     @Req() req: Request,
     @Res() res: Response,
@@ -147,13 +163,19 @@ export class UsersController {
   }
 
   @Patch('profile')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Update a user profile' })
+  @UseGuards(AuthGuard)
   async updateProfile(
     @Req() req: Request,
     @Res() res: Response,
     @Body() updateProfileDto: UpdateProfileDto,
   ) {
     try {
-      const result = await this.usersService.updateProfile(updateProfileDto);
+      const result = await this.usersService.updateProfile(
+        updateProfileDto,
+        req,
+      );
       return res
         .status(200)
         .json({ success: true, user: result.user, message: result.message });
