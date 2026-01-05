@@ -11,7 +11,9 @@ import { todos } from '@/database/schema/todos';
 import { Todo } from '@/common/interfaces/todo.interface';
 import { CreateTodoDto } from '@/modules/todos/dto/createTodo.dto';
 import { UpdateTodoDto } from '@/modules/todos/dto/updateTodo.dto';
+import { NOTIFY_MESSAGES } from '@/common/constants/notifyMessages';
 import { SupabaseService } from '@/database/supabase/supabase.service';
+
 @Injectable()
 export class TodosService {
   constructor(
@@ -30,7 +32,11 @@ export class TodosService {
       .values({ ...dto, createdAt: new Date(), userId, createdBy: userId })
       .returning();
 
-    return newTodo as Todo;
+    return {
+      success: true,
+      todo: newTodo as Todo,
+      message: NOTIFY_MESSAGES.TODO_CREATED,
+    };
   }
 
   async getAllTodos(req: Request) {
@@ -43,10 +49,13 @@ export class TodosService {
       .from(todos)
       .where(and(eq(todos.userId, userId as string), isNull(todos.deletedAt)));
 
-    return todoList.map((todo) => ({
-      ...todo,
-      description: todo.description ?? '',
-    }));
+    return {
+      success: true,
+      todos: todoList.map((todo) => ({
+        ...todo,
+        description: todo.description ?? '',
+      })),
+    };
   }
 
   async updateTodo(id: string, dto: UpdateTodoDto, req: Request) {
@@ -78,7 +87,11 @@ export class TodosService {
       )
       .returning();
 
-    return updatedTodo;
+    return {
+      success: true,
+      updatedTodo: updatedTodo as Todo,
+      message: NOTIFY_MESSAGES.TODO_UPDATED,
+    };
   }
 
   async deleteTodo(id: string, req: Request) {
@@ -103,7 +116,10 @@ export class TodosService {
       .set({ deletedBy: userId, deletedAt: new Date() })
       .where(eq(todos.id, id));
 
-    return { message: 'Todo deleted successfully' };
+    return {
+      success: true,
+      message: NOTIFY_MESSAGES.TODO_DELETED,
+    };
   }
 
   async toggleTodoStatus(id: string, req: Request) {
@@ -133,6 +149,10 @@ export class TodosService {
       .where(and(eq(todos.id, id), eq(todos.userId, userId as string)))
       .returning();
 
-    return updatedTodo;
+    return {
+      success: true,
+      updatedTodo: updatedTodo as Todo,
+      message: NOTIFY_MESSAGES.TODO_STATUS_TOGGLED,
+    };
   }
 }

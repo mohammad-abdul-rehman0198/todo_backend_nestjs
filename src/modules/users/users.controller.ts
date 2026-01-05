@@ -26,7 +26,7 @@ import { SentResetEmailDto } from '@/modules/users/dto/sentResetEmail.dto';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Get('me')
+  @Get('get-user')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Get the current user' })
   @UseGuards(AuthGuard)
@@ -120,7 +120,7 @@ export class UsersController {
     }
   }
 
-  @Post('reset-password-email')
+  @Post('send-reset-password-email')
   @ApiOperation({ summary: 'Send a reset password email' })
   async sendResetPasswordEmail(
     @Req() req: Request,
@@ -162,7 +162,7 @@ export class UsersController {
     }
   }
 
-  @Patch('profile')
+  @Patch('update-profile')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Update a user profile' })
   @UseGuards(AuthGuard)

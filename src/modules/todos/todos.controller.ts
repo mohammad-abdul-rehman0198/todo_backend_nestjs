@@ -51,7 +51,7 @@ export class TodosController {
     return this.todosService.deleteTodo(id, req);
   }
 
-  @Patch(':id/status')
+  @Patch(':id/toggle-status')
   @ApiOperation({ summary: 'Toggle a todo status' })
   toggleTodoStatus(@Param('id') id: string, @Req() req: Request) {
     return this.todosService.toggleTodoStatus(id, req);

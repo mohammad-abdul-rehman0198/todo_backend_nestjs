@@ -30,7 +30,7 @@ export class AuthGuard implements CanActivate {
     if (error || !data.session) {
       throw new UnauthorizedException('Invalid session');
     }
-    console.log(data.session.user);
+
     request.user = data.session.user;
 
     return true;

@@ -61,8 +61,10 @@ export class UsersService {
       );
 
     return {
+      success: true,
       user: data.user,
       session: data.session,
+      message: NOTIFY_MESSAGES.LOGIN_SUCCESSFUL,
     };
   }
 
@@ -70,7 +72,10 @@ export class UsersService {
     const supabase = this.supabaseService.supabase;
     const { error } = await supabase.auth.signOut();
     if (error) throw new UnauthorizedException(error.message);
-    return { message: NOTIFY_MESSAGES.LOGOUT_SUCCESSFUL };
+    return {
+      success: true,
+      message: NOTIFY_MESSAGES.LOGOUT_SUCCESSFUL,
+    };
   }
 
   async signup(dto: SignupDto) {
@@ -116,7 +121,11 @@ export class UsersService {
       deletedAt: null,
     });
 
-    return { user: data.user };
+    return {
+      success: true,
+      user: data.user,
+      message: NOTIFY_MESSAGES.SIGNUP_SUCCESSFUL,
+    };
   }
 
   async sendResetPasswordEmail(dto: SentResetEmailDto) {
@@ -134,7 +143,10 @@ export class UsersService {
         error.message || NOTIFY_MESSAGES.PASSWORD_RESET_EMAIL_NOT_SENT,
       );
 
-    return { message: NOTIFY_MESSAGES.PASSWORD_RESET_EMAIL_SENT };
+    return {
+      success: true,
+      message: NOTIFY_MESSAGES.PASSWORD_RESET_EMAIL_SENT,
+    };
   }
 
   async resetPassword(req: Request, dto: ResetPasswordDto) {
@@ -164,7 +176,10 @@ export class UsersService {
         error.message || NOTIFY_MESSAGES.PASSWORD_RESET_FAILED,
       );
 
-    return { message: NOTIFY_MESSAGES.PASSWORD_RESET_SUCCESS };
+    return {
+      success: true,
+      message: NOTIFY_MESSAGES.PASSWORD_RESET_SUCCESS,
+    };
   }
 
   async updateProfile(dto: UpdateProfileDto, req: Request) {
@@ -196,6 +211,7 @@ export class UsersService {
       .where(eq(users.id, userId as string));
 
     return {
+      success: true,
       user: {
         id: userId,
         name,
